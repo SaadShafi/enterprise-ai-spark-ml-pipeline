@@ -22,6 +22,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build and test the Spark job (local mode)
         run: ./gradlew build --no-daemon
