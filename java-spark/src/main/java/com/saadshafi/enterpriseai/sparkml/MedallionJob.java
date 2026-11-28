@@ -7,7 +7,8 @@ import static org.apache.spark.sql.functions.lit;
 import static org.apache.spark.sql.functions.round;
 import static org.apache.spark.sql.functions.sum;
 import static org.apache.spark.sql.functions.to_date;
-import static org.apache.spark.sql.functions.to_timestamp;
+import static org.apache.spark.sql.functions.expr;
+import static org.apache.spark.sql.functions.try_to_timestamp;
 import static org.apache.spark.sql.functions.when;
 
 import org.apache.spark.sql.Column;
@@ -29,11 +30,11 @@ public final class MedallionJob {
     static Column validRow() {
         return col("trip_id").isNotNull()
                 .and(col("zone").isNotNull())
-                .and(to_timestamp(col("pickup_at")).isNotNull())
-                .and(to_timestamp(col("dropoff_at")).isNotNull())
-                .and(col("fare").cast("double").between(0, 1000))
-                .and(col("tip").cast("double").between(0, 500))
-                .and(col("distance_km").cast("double").between(0, 200))
+                .and(try_to_timestamp(col("pickup_at")).isNotNull())
+                .and(try_to_timestamp(col("dropoff_at")).isNotNull())
+                .and(expr("try_cast(fare AS DOUBLE)").between(0, 1000))
+                .and(expr("try_cast(tip AS DOUBLE)").between(0, 500))
+                .and(expr("try_cast(distance_km AS DOUBLE)").between(0, 200))
                 .and(col("payment_type").isin("card", "cash"));
     }
 
@@ -46,11 +47,11 @@ public final class MedallionJob {
     public static Dataset<Row> silver(Dataset<Row> bronze) {
         return bronze.dropDuplicates("trip_id")
                 .filter(validRow())
-                .withColumn("pickup_at", to_timestamp(col("pickup_at")))
-                .withColumn("dropoff_at", to_timestamp(col("dropoff_at")))
-                .withColumn("fare", col("fare").cast("double"))
-                .withColumn("tip", col("tip").cast("double"))
-                .withColumn("distance_km", col("distance_km").cast("double"))
+                .withColumn("pickup_at", try_to_timestamp(col("pickup_at")))
+                .withColumn("dropoff_at", try_to_timestamp(col("dropoff_at")))
+                .withColumn("fare", expr("try_cast(fare AS DOUBLE)"))
+                .withColumn("tip", expr("try_cast(tip AS DOUBLE)"))
+                .withColumn("distance_km", expr("try_cast(distance_km AS DOUBLE)"))
                 .filter(col("dropoff_at").gt(col("pickup_at")));
     }
 
