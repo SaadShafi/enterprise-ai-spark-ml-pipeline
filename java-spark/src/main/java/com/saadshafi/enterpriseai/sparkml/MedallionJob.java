@@ -66,7 +66,7 @@ public final class MedallionJob {
                 .withColumn("tip_rate", round(col("tips").divide(col("revenue")), 4));
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
         if (args.length != 3 || !args[2].matches("[A-Za-z0-9_-]{1,64}")) {
             throw new IllegalArgumentException("usage: MedallionJob <raw-csv> <lakehouse-root> <batch-id>");
         }
